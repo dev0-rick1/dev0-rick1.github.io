@@ -445,6 +445,10 @@ h1 {
   font-weight: 600;
 }
 
+.pedal a:last-of-type {
+  margin-bottom: 1.5rem;
+}
+
 /* Botão de pisar dos pedais pequenos, desenhado só com CSS */
 .pedal::after {
   content: "";
