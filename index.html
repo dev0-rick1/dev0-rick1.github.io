@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <!-- Faz a página se ajustar à tela do celular -->
+  <!-- Celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pedro Rickson | Portfólio</title>
   <meta name="description" content="Portfólio de Pedro Rickson, estudante de Ciência da Computação no Rio de Janeiro, com prática em TI, hardware e eletrônica.">
 
-  <!-- Fontes do Google, o visual (CSS) e a interação (JavaScript) -->
+  <!-- Fontes, CSS e JS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
 </head>
 <body>
 
-  <!-- TOPO: nome e menu. Cada link leva ao id de uma seção -->
+  <!-- TOPO -->
   <header class="topo">
     <div class="largura topo-conteudo">
       <a class="marca" href="#inicio">Pedro Rickson</a>
@@ -30,7 +30,7 @@
 
   <main>
 
-    <!-- APRESENTAÇÃO: a classe "modo-codigo" entra e sai quando pisam no pedal -->
+    <!-- APRESENTAÇÃO (o pedal liga a classe "modo-codigo") -->
     <section class="apresentacao" id="inicio">
       <div class="largura apresentacao-conteudo">
         <div>
@@ -57,7 +57,6 @@
             <div><span class="knob knob-eletronica"></span>Eletrônica</div>
             <div><span class="knob knob-codigo"></span>Código</div>
           </div>
-          <!-- aria-live avisa leitores de tela quando o texto muda -->
           <div class="visor" aria-live="polite">
             <strong id="visor-titulo">Hardware</strong>
             <span id="visor-texto">Onde tenho mais prática: montar, formatar e consertar.</span>
@@ -72,7 +71,6 @@
     <!-- PRÁTICA -->
     <section class="largura secao" id="pratica">
       <h2>Onde tenho mais prática</h2>
-      <!-- Os desenhos são SVG: imagens feitas com código -->
       <div class="habilidades">
         <article>
           <svg viewBox="0 0 120 90" aria-hidden="true">
@@ -141,8 +139,7 @@
       </div>
     </section>
 
-    <!-- PROJETOS: cada pedal é um projeto.
-         Quando terminar um, adicione a classe "ligado" e troque o texto do status. -->
+    <!-- PROJETOS (classe "ligado" acende o LED) -->
     <section class="palco" id="projetos">
       <div class="largura secao">
         <h2>Projetos</h2>

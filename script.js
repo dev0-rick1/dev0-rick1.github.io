@@ -1,4 +1,4 @@
-// 1. PEDAL: alterna a abertura entre hardware e código
+// PEDAL: alterna a abertura entre hardware e código
 
 const abertura = document.querySelector("#inicio");
 const botaoPisar = document.querySelector("#pisar");
@@ -6,8 +6,7 @@ const visorTitulo = document.querySelector("#visor-titulo");
 const visorTexto = document.querySelector("#visor-texto");
 
 botaoPisar.addEventListener("click", function () {
-  // toggle coloca a classe se ela não existe e tira se existe.
-  // Ele devolve true quando a classe foi colocada.
+  // toggle devolve true quando liga a classe
   const modoCodigo = abertura.classList.toggle("modo-codigo");
 
   if (modoCodigo) {
@@ -20,7 +19,7 @@ botaoPisar.addEventListener("click", function () {
 });
 
 
-// 2. MINI CALCULADORA DE REDE
+// MINI CALCULADORA DE REDE
 
 const controle = document.querySelector("#prefixo");
 
