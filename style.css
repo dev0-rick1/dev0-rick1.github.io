@@ -463,10 +463,6 @@ h1 {
   gap: 4rem;
 }
 
-.final .botao {
-  margin-top: 1.25rem;
-}
-
 .rodape {
   padding-block: 1.5rem;
   border-top: 1px solid var(--linha);
