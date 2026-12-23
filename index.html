@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Faz a página se ajustar à tela do celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedro Rickson | Portfólio</title>
+  <meta name="description" content="Portfólio de Pedro Rickson, estudante de Ciência da Computação no Rio de Janeiro, com prática em TI, hardware e eletrônica.">
+
+  <!-- Fontes do Google, o visual (CSS) e a interação (JavaScript) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- TOPO: nome e menu. Cada link leva ao id de uma seção -->
+  <header class="topo">
+    <div class="largura topo-conteudo">
+      <a class="marca" href="#inicio">Pedro Rickson</a>
+      <nav aria-label="Menu principal">
+        <a href="#pratica">Prática</a>
+        <a href="#projetos">Projetos</a>
+        <a href="#contato">Contato</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- APRESENTAÇÃO: a classe "modo-codigo" entra e sai quando pisam no pedal -->
+    <section class="apresentacao" id="inicio">
+      <div class="largura apresentacao-conteudo">
+        <div>
+          <h1>Do hardware ao código.</h1>
+          <p class="resumo">
+            Sou Pedro Rickson, estudante de Ciência da Computação na Universidade
+            Veiga de Almeida. Monto e formato computadores, já consertei
+            videogames e estou aprendendo a programar.
+          </p>
+          <p class="busca">
+            Busco estágio ou vaga de jovem aprendiz em TI ou programação,
+            no Rio de Janeiro ou remoto.
+          </p>
+          <div class="botoes">
+            <a class="botao" href="#projetos">Ver projetos</a>
+            <a class="botao botao-contorno" href="https://github.com/dev0-rick1">Meu GitHub</a>
+          </div>
+        </div>
+
+        <!-- PEDAL GRANDE -->
+        <div class="pedal-grande">
+          <div class="knobs" aria-hidden="true">
+            <div><span class="knob knob-ti"></span>TI</div>
+            <div><span class="knob knob-eletronica"></span>Eletrônica</div>
+            <div><span class="knob knob-codigo"></span>Código</div>
+          </div>
+          <!-- aria-live avisa leitores de tela quando o texto muda -->
+          <div class="visor" aria-live="polite">
+            <strong id="visor-titulo">Hardware</strong>
+            <span id="visor-texto">Onde tenho mais prática: montar, formatar e consertar.</span>
+          </div>
+          <span class="led led-grande"></span>
+          <button class="pisar" id="pisar" type="button" aria-label="Alternar entre hardware e código"></button>
+          <p class="dica">Pise no pedal</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRÁTICA -->
+    <section class="largura secao" id="pratica">
+      <h2>Onde tenho mais prática</h2>
+      <!-- Os desenhos são SVG: imagens feitas com código -->
+      <div class="habilidades">
+        <article>
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <rect class="cor-azul" x="6" y="10" width="70" height="50" rx="5"/>
+            <path d="M41 60v16M24 78h34M18 24h26M18 34h16"/>
+            <rect class="cor-claro" x="86" y="10" width="28" height="68" rx="4"/>
+            <path d="M93 22h14M93 31h14"/>
+            <circle class="cor-laranja" cx="100" cy="63" r="5"/>
+          </svg>
+          <h3>Computadores</h3>
+          <p>Montagem, formatação e configuração de PCs.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <path class="cor-laranja" d="M34 24h52c17 0 26 16 28 38 1 15-13 20-22 8l-8-10H36l-8 10C19 82 5 77 6 62c2-22 11-38 28-38z"/>
+            <path d="M36 34v16M28 42h16M60 24V8"/>
+            <circle class="cor-claro" cx="80" cy="47" r="5"/>
+            <circle class="cor-claro" cx="92" cy="37" r="5"/>
+          </svg>
+          <h3>Eletrônica</h3>
+          <p>Abertura e conserto de videogames.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M4 45h26M90 45h26"/>
+            <circle class="cor-amarelo" cx="60" cy="45" r="32"/>
+            <path class="cor-claro" d="M65 20 44 49h15l-5 22 22-30H61z"/>
+          </svg>
+          <h3>Elétrica</h3>
+          <p>Experiência prática e curso de elétrica na MFP (RJ).</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <rect class="cor-verde" x="6" y="14" width="76" height="50" rx="5"/>
+            <path d="M28 76h32M30 39l10 10 18-20"/>
+            <rect class="cor-claro" x="78" y="30" width="32" height="52" rx="6"/>
+            <path d="M90 73h8"/>
+          </svg>
+          <h3>Suporte</h3>
+          <p>Configuro celulares e TVs e ajudo pessoas a resolver problemas de tecnologia.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ESTUDOS E MINI CALCULADORA -->
+    <section class="estudos">
+      <div class="largura secao estudos-conteudo">
+        <div>
+          <h2>O que estou aprendendo</h2>
+          <p>
+            Dou meus primeiros passos em <strong>Python</strong>, <strong>Java</strong>
+            e <strong>desenvolvimento web</strong>. Na faculdade, já vi fundamentos de
+            redes, estatística para computação e cálculo. Em 2027, começo o 2º ano.
+          </p>
+        </div>
+        <div class="calculadora">
+          <h3>Quantos aparelhos cabem nesta rede?</h3>
+          <label for="prefixo">Prefixo da rede: <strong id="valor-prefixo">/24</strong></label>
+          <input type="range" id="prefixo" min="8" max="30" value="24">
+          <output for="prefixo">
+            <span class="numero" id="hosts">254</span>
+            <span>endereços para aparelhos</span>
+            <span>Máscara: <span id="mascara">255.255.255.0</span></span>
+          </output>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJETOS: cada pedal é um projeto.
+         Quando terminar um, adicione a classe "ligado" e troque o texto do status. -->
+    <section class="palco" id="projetos">
+      <div class="largura secao">
+        <h2>Projetos</h2>
+        <p class="legenda">LED aceso, projeto no ar. LED apagado, ainda vou construir.</p>
+
+        <div class="pedais">
+          <article class="pedal laranja ligado">
+            <p class="status"><span class="led"></span>No ar</p>
+            <h3>Site de portfólio</h3>
+            <p>Esta página, feita com HTML, CSS e um pouco de JavaScript.</p>
+            <a href="https://github.com/dev0-rick1/dev0-rick1.github.io">Ver código</a>
+          </article>
+
+          <article class="pedal azul">
+            <p class="status"><span class="led"></span>Em breve</p>
+            <h3>Guia de suporte técnico</h3>
+            <p>Passo a passo para montar, formatar e resolver problemas comuns de PC.</p>
+          </article>
+
+          <article class="pedal amarelo">
+            <p class="status"><span class="led"></span>Em breve</p>
+            <h3>Calculadora de sub-redes</h3>
+            <p>Ferramenta em Python que calcula faixas de IP, máscara e hosts.</p>
+          </article>
+
+          <article class="pedal verde">
+            <p class="status"><span class="led"></span>Em breve</p>
+            <h3>Analisador de dados</h3>
+            <p>Programa em Python que lê uma planilha e gera estatísticas e gráficos.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE E CONTATO -->
+    <section class="largura secao final" id="contato">
+      <div>
+        <h2>Além da tecnologia</h2>
+        <p>
+          Toco guitarra e já tive banda, por isso os pedais. Tenho inglês avançado:
+          entendo muito bem e sigo praticando a conversação.
+        </p>
+      </div>
+      <div>
+        <h2>Vamos conversar?</h2>
+        <p>Você me encontra no GitHub, onde publico meus estudos e projetos.</p>
+        <a class="botao" href="https://github.com/dev0-rick1">github.com/dev0-rick1</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="largura rodape">
+    <p>Pedro Rickson, Rio de Janeiro, 2026</p>
+  </footer>
+
+</body>
+</html>
