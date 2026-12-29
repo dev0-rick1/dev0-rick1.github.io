@@ -188,7 +188,7 @@ body:not(.intro) #intro{display:none}.intro :is(#rec,#hud,#esp,#sp,#pz){display:
 <script>
 {
 // ---------- Ajustes fáceis de mexer ----------
-const VERSION = '1.3';               // versão mostrada na abertura e no menu
+const VERSION = '1.4';               // versão mostrada na abertura e no menu
 const W = 2600, H = 1900;            // tamanho da arena
 const ACCEL = 2100, DRAG = 5;        // resposta da nave (velocidade máxima = ACCEL / DRAG)
 const SHOT_SPEED = 950, SHOT_DELAY = .15;
@@ -222,7 +222,7 @@ const UPGRADES = {
   speed:   {name: 'Motor',        text: 'A nave voa mais rápido',      cost: [10, 25, 45]},
   missile: {name: 'Mísseis',      text: 'Seguem o alvo sozinhos',      cost: [30, 60, 100]},
   drone:   {name: 'Robozinho',    text: 'Um amigo que atira junto',    cost: [50, 110]},
-  special: {name: 'Especial',     text: 'Mais lasers e mais tempo',    cost: [20, 50, 90, 140]},
+  special: {name: 'Especial',     text: 'Laser mais forte e longo',    cost: [20, 50, 90, 140]},
 };
 const EASY_SHOP = ['shots', 'shield', 'missile', 'drone', 'special'];
 // posição lateral e ângulo de cada tiro, conforme o nível de "Mais tiros"
@@ -244,7 +244,7 @@ const SCROLL = 105, GAP = 350;   // velocidade do avanço e distância entre os 
 const CUBE = 12;                               // quanto cada cubo enche a barra (de 0 a 100)
 const CUBE_CHANCE = {caca: .19, pesada: .6, torre: .4, canhao: .8, poste: .3, mina: .12};
 const HEAL_CHANCE = {caca: .03, pesada: .3, torre: .15, canhao: .5};   // cápsula de escudo, só na campanha
-const specialPower = n => ({time: 3.6 + n * .6, beams: 5 + n * 2, dmg: 1.4 + n * .35, clear: 190 + n * 30});
+const specialPower = n => ({time: 3.6 + n * .6, dps: 30 + n * 15, wide: 15 + n * 3});   // duração, dano por segundo em cada inimigo tocado e meia largura do feixe
 const LASER = [['#1a5cff', '#19e3ff'], ['#138a3e', '#5bf03a'], ['#c97a00', '#ffe600'], ['#c43a00', '#ff8a00'], ['#c8000f', '#ff1a1a']];   // azul, verde, amarelo, laranja, vermelhão
 // cor dos tiros: muda conforme a soma de Mais tiros, Tiro rápido e Tiro forte
 const shotTier = () => {
@@ -317,7 +317,7 @@ const SFX = {
   cube:     [.05, () => notes([784, 988, 1175], .04, .08)],
   ready:    [.3,  () => notes([523, 784, 1047, 1568], .07)],
   charge:   [.3,  () => tone(110, 1400, .35, .16, 'sawtooth')],
-  laser:    [.2,  () => { tone(1500, 160, .22, .12, 'sawtooth'); tone(760, 90, .22, .1); }],
+  laser:    [.09, () => { tone(196, 188, .2, .1, 'sawtooth'); tone(784, 740, .2, .045); noise(1.4, .12, .05); }],   // repete emendado e vira um zumbido contínuo
   no:       [.1,  () => notes([165, 131], .1)],
   start:    [.1,  () => notes([440, 880], .06)],
   alarm:    [.5,  () => { for (let i = 0; i < 4; i++) { tone(330, 740, .26, .14, 'square', i * .5); tone(740, 330, .22, .14, 'square', i * .5 + .26); } }],
@@ -372,7 +372,7 @@ for (const t of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListen
 let S;
 const newGame = (level = 'normal', camp = false, check = null) => {
   S = {level, camp, phase: 0, dist: 0, plan: [], planLen: 1, nextAt: 0, bossIn: 0, bossNo: 0, won: false, pads: [], gates: [],
-    energy: 0, special: 0, pulse: 0, beams: [], mode: 'title', t: 0, wave: 0, score: 0, rest: 1.2,
+    energy: 0, special: 0, pulse: 0, beam: null, mode: 'title', t: 0, wave: 0, score: 0, rest: 1.2,
     ship: {x: W/2, y: H/2, vx: 0, vy: 0, a: -Math.PI/2, shield: MODES[level].shield, safe: 0, cool: 0},
     cam: {x: W/2, y: H/2}, rocks: [], enemies: [], shots: [], bombs: [], sparks: [], blasts: [],
     coins: 0, lives: camp ? MODES[level].campLives : MODES[level].lives, queue: [], nextIn: 0, end: 0, drops: [], missiles: [], missileIn: 1, droneIn: [0, 0], shopped: true,
@@ -423,7 +423,7 @@ const startPhase = () => {
   const M = MODES[S.level], P = PHASES[S.phase - 1], p = S.ship;
   S.wave = S.phase * 2 - 1;                        // intensidade: mira, ritmo e resistência
   S.dist = 0; S.nextAt = 250; S.plan = P.plan.split(' '); S.planLen = S.plan.length;
-  S.enemies = []; S.shots = []; S.bombs = []; S.missiles = []; S.drops = []; S.rocks = []; S.pads = []; S.gates = []; S.beams = [];
+  S.enemies = []; S.shots = []; S.bombs = []; S.missiles = []; S.drops = []; S.rocks = []; S.pads = []; S.gates = []; S.beam = null;
   S.cam.y = 0; p.x = FIELD / 2; p.y = vh / zoom * .3; p.vx = p.vy = 0; p.shield = maxShield(); p.safe = 2;
   S.check = {level: S.level, phase: S.phase, up: {...S.up}, coins: S.coins, score: S.score};
   try { localStorage.setItem('patrulha-campanha', JSON.stringify(S.check)); } catch (_) {}
@@ -495,21 +495,25 @@ const useSpecial = () => {
   if (S.mode !== 'play' || !ready() || S.end > 0) return;
   S.special = specialPower(S.up.special).time; S.pulse = 0; sfx('charge'); buzz([40, 40, 90]);
 };
+// um feixe contínuo que sai do bico da nave na direção da mira, atravessa os inimigos e só para em asteroide
 const specialStep = dt => {
-  for (const b of S.beams) b.t -= dt;
-  S.beams = S.beams.filter(b => b.t > 0);
+  S.beam = null;
   if (S.special <= 0) return;
-  const p = S.ship, K = specialPower(S.up.special);
+  const p = S.ship, K = specialPower(S.up.special), ux = Math.cos(p.a), uy = Math.sin(p.a), x1 = p.x + ux * 26, y1 = p.y + uy * 26;
   S.special -= dt; S.energy = Math.max(0, S.special / K.time * 100); S.pulse -= dt;
-  if (S.pulse > 0) return;
-  S.pulse = .36; sfx('laser');                     // pulsa menos de 3 vezes por segundo, confortável para os olhos
-  const list = S.enemies.filter(e => seen(e) && dist(e, p) < 820).sort((a, b) => dist(a, p) - dist(b, p));
-  for (let i = 0; i < K.beams; i++) {
-    const e = list[i % (list.length || 1)];
-    if (e && !e.dead) { S.beams.push({x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), t: .2}); boom(e.x, e.y, LASER[S.up.special][1], 3, 200); hit(e, K.dmg); }
-    else if (!e) { const a = i / K.beams * TAU + S.t; S.beams.push({x: p.x + Math.cos(a) * 520, y: p.y + Math.sin(a) * 520, t: .2}); }
+  const where = o => { const dx = o.x - x1, dy = o.y - y1; return {along: dx * ux + dy * uy, off: Math.abs(dx * uy - dy * ux)}; };
+  let len = S.camp ? Math.max(0, y1 - A.top + 20) : 1100, stop = false;
+  for (const k of S.rocks) { const w = where(k); if (w.along > 0 && w.off < k.r) { const d = w.along - Math.sqrt(k.r ** 2 - w.off ** 2); if (d < len) { len = Math.max(0, d); stop = true; } } }
+  const touched = [];
+  for (const e of S.enemies) if (seen(e)) { const w = where(e), r = TYPES[e.type].r; if (w.along > -r && w.along < len + r * .5 && w.off < r + K.wide) touched.push(e); }
+  for (const e of touched) if (!e.dead) {
+    if (Math.random() < dt * 30) boom(e.x + rnd(-8, 8), e.y + rnd(-8, 8), Math.random() < .5 ? '#ffffff' : LASER[S.up.special][1], 2, 240);
+    hit(e, K.dps * dt);
   }
-  for (const b of S.bombs) if (dist(b, p) < K.clear) { b.life = 0; boom(b.x, b.y, '#ffffff', 2, 100); }
+  for (const b of S.bombs) { const w = where(b); if (w.along > -10 && w.along < len && w.off < K.wide + 12) { b.life = 0; boom(b.x, b.y, '#ffffff', 2, 100); } }
+  S.beam = {x1, y1, x2: x1 + ux * len, y2: y1 + uy * len, stop};
+  if (stop && Math.random() < dt * 40) boom(S.beam.x2, S.beam.y2, '#ffe600', 2, 180);
+  if (S.pulse <= 0) { S.pulse = .11; sfx('laser'); }
 };
 
 let bannerFor = 0;
@@ -781,7 +785,7 @@ const step = dt => {
   } else if (M.auto) {
     const near = nearest(p, 640);
     fire = !!near;
-    if (near) p.a = lead(p, near);
+    if (near) p.a = S.special > 0 ? Math.atan2(near.y - p.y, near.x - p.x) : lead(p, near);
     else if (p.thrust > .1) p.a += turn(p.a, Math.atan2(dy, dx)) * Math.min(1, dt * 12);
     lookX = p.vx * .25; lookY = p.vy * .25;
   } else if (usingTouch) {
@@ -797,7 +801,7 @@ const step = dt => {
   else { S.cam.x += (p.x + lookX - S.cam.x) * c; S.cam.y += (p.y + lookY - S.cam.y) * c; aimAt = p.a; }
   specialStep(dt);
   p.safe -= dt; p.cool -= dt;
-  if (fire && p.cool <= 0) {
+  if (fire && p.cool <= 0 && S.special <= 0) {     // enquanto o laser está ligado, só ele sai do bico
     p.cool = SHOT_DELAY * M.fire * .84 ** S.up.rate;
     let a = aimAt, best = M.assist;
     if (best) for (const e of S.enemies) {
@@ -986,7 +990,7 @@ const ICONS = {
   shield:  ['cccccc', 'cwwbbb', 'cwbbbb', 'cwbbbb', 'cwbbbb', 'cwbbbb', '.cbbbb', '.cbbbb', '..cbbb', '...cbb', '....cb', '.....c'],
   speed:   ['..gggg', '..gwwg', '.ggggg', '.gGGGG', '..oooo', '..oyyy', '..oyyw', '...oyy', '...ooy', '....oo', '.....o', '.....r'],
   missile: ['.....r', '....rr', '....rr', '....ww', '....wg', '....wg', '....wg', '..r.wg', '.rrrwg', '.rr.wg', '....oo', '.....y'],
-  special: ['p....w', '.p...w', '..p..w', '...p.w', '....pw', 'wwwwpw', 'pppppw', '....pw', '...p.w', '..p..w', '.p...w', 'p....w'],
+  special: ['...ppw', '...ppw', '...ppw', '...ppw', '...ppw', '...ppw', '...ppw', '..pwww', '.....w', '....gw', '.rgggc', '.gg.Gb'],
   drone:   ['.....y', '.....g', '..gggg', '.gwwww', '.gwccw', '.gwccw', '.gwwww', '..gggg', '.r.ggg', '.r.gGG', '.rrggg', '...oo.'],
 };
 const ICON_COLOR = {w: '#ffffff', c: '#19e3ff', b: '#1a5cff', g: '#a9b4d6', G: '#5a5f94', y: '#ffe600', o: '#ff8a00', r: '#ff2b4e', p: '#c98aff'};
@@ -1172,9 +1176,16 @@ const draw = () => {
     if (e.cool < .4 && T.bullet && (!S.camp || e.y < A.bottom - 170)) ring('#ffe600', x, y, r + 4 + e.cool * 14);       // aviso de tiro
     if (e.hp < e.max && !isBoss(e)) { box('#000000', x - 8, y - r - 5, 16, 3); box('#5bf03a', x - 7, y - r - 4, Math.ceil(14 * Math.max(0, e.hp) / e.max), 1); }
   }
-  if (S.beams.length) {                            // lasers do especial, na cor do nível
-    const big = S.up.special === 4 ? 1 : 0, [dark, mid] = LASER[S.up.special], px = X(p.x), py = Y(p.y);
-    for (const b of S.beams) { const w = b.t > .1 ? 1 : 0; g.globalAlpha = .45; line(dark, px, py, X(b.x), Y(b.y), 5 + w * 2 + big * 3); g.globalAlpha = 1; line(mid, px, py, X(b.x), Y(b.y), 2 + w + big); if (w) line('#ffffff', px, py, X(b.x), Y(b.y), 1); ball(mid, X(b.x), Y(b.y), 3 + w); }
+  if (S.special > 0 && S.beam) {                   // laser do especial: um feixe só, na cor do nível
+    const b = S.beam, n = S.up.special, [dark, mid] = LASER[n], x1 = X(b.x1), y1 = Y(b.y1), x2 = X(b.x2), y2 = Y(b.y2);
+    const thin = Math.min(1, S.special / .35), beat = calm ? 0 : Math.round(Math.sin(S.t * 16)), w = Math.max(1, Math.round((5 + n) * thin));
+    g.globalAlpha = .22; line(dark, x1, y1, x2, y2, w + 9 + beat * 2);
+    g.globalAlpha = .55; line(dark, x1, y1, x2, y2, w + 4);
+    g.globalAlpha = 1; line(mid, x1, y1, x2, y2, w); line('#ffffff', x1, y1, x2, y2, Math.max(1, Math.round(w * .4)));
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    if (!calm) for (let d = (S.t * 260) % 26; d < len; d += 26) box('#ffffff', x1 + ux * d - w * .35, y1 + uy * d - w * .35, Math.max(1, Math.round(w * .7)));   // energia correndo pelo feixe
+    ball(dark, x1, y1, Math.round(w * .8) + 2); ball(mid, x1, y1, Math.round(w * .8)); ball('#ffffff', x1, y1, Math.round(w * .45));
+    if (b.stop) { ball(mid, x2, y2, w + beat); ball('#ffffff', x2, y2, Math.round(w * .5)); }
   }
   if (S.special > 0) { ring(LASER[S.up.special][1], X(p.x), Y(p.y), 13 + Math.sin(S.t * 6) * 2); }
   if (S.mode !== 'title' && p.shield > 0) {
