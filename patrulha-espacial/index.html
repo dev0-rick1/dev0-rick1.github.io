@@ -53,7 +53,7 @@ body{background:#000;color:var(--ink);font:400 26px/1.1 VT323,ui-monospace,monos
 #sp i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#e9b8ff 0 4px,#7d2bff 0)}
 #sp canvas{position:relative;display:block;margin:auto}
 #sp.on{--c:#ffe600;opacity:1;animation:pulse 1s steps(2) infinite}#sp.on i{background:linear-gradient(#ff8a00,#ff2b4e)}
-.touch .play #sp{display:block}.twin #sp{bottom:calc(178px + env(safe-area-inset-bottom))!important}
+.touch .play #sp{display:block}
 @keyframes pulse{50%{--c:#ffffff}}
 @media(prefers-reduced-motion:reduce){#sp.on{animation:none}}
 #kinds{display:grid;gap:16px;width:min(600px,calc(100vw - 46px));margin-top:4px}
@@ -114,7 +114,7 @@ body{-webkit-touch-callout:none}
 @media(max-height:500px) and (orientation:landscape){
 body{font-size:20px}h1{font-size:26px!important}#msg{gap:12px;padding-top:14px}
 #hud{font-size:11px;top:10px}#rec{font-size:11px;top:10px;left:0;right:0;text-align:center}.menu #rec{display:none}
-#boss{font-size:11px;width:calc(100vw - 480px)}.twin #sp{right:170px!important;bottom:calc(20px + env(safe-area-inset-bottom))!important}
+#boss{font-size:11px;width:calc(100vw - 480px)}
 #kinds,#modes{width:min(760px,calc(100vw - 60px));grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 #kinds button,#modes button{grid-template-columns:52px minmax(0,1fr);column-gap:10px;padding:8px}#kinds canvas,#modes canvas{zoom:.7}
 button b{font-size:13px}#go,#menu{font-size:13px;min-height:44px;padding:8px 18px}
@@ -188,7 +188,7 @@ body:not(.intro) #intro{display:none}.intro :is(#rec,#hud,#esp,#sp,#pz){display:
 <script>
 {
 // ---------- Ajustes fáceis de mexer ----------
-const VERSION = '1.4';               // versão mostrada na abertura e no menu
+const VERSION = '1.5';               // versão mostrada na abertura e no menu
 const W = 2600, H = 1900;            // tamanho da arena
 const ACCEL = 2100, DRAG = 5;        // resposta da nave (velocidade máxima = ACCEL / DRAG)
 const SHOT_SPEED = 950, SHOT_DELAY = .15;
@@ -529,7 +529,7 @@ const addScore = n => {
 const NAMES = {easy: 'Fácil', normal: 'Normal', hard: 'Difícil'};
 const howTo = () => {
   const auto = MODES[S.level].auto, sp = coarse ? '' : ' Q ou botão direito solta o especial.';
-  if (coarse) return S.camp ? 'A nave fica logo acima do seu dedo e atira sozinha. Toque no raio ou com outro dedo para soltar o especial.' : auto ? 'Segure o dedo onde quer ir. Toque no raio para soltar o especial.' : 'Dedo esquerdo voa, dedo direito mira e atira. O raio solta o especial.';
+  if (coarse) return S.camp ? 'A nave fica logo acima do seu dedo e atira sozinha. Toque no botão ou com outro dedo para soltar o especial.' : 'Use um dedo só: arraste para qualquer lado e a nave voa, mira e atira sozinha. Toque no botão ou com outro dedo para soltar o especial' + (auto ? '.' : ' e arraste para apontar o laser.');
   if (auto) return 'Voe com WASD, com as setas ou segurando o botão do mouse.' + sp;
   return (S.camp ? 'WASD ou setas para voar, clique ou espaço para atirar.' : 'WASD ou setas para voar, mouse para mirar, clique para atirar.') + sp;
 };
@@ -563,14 +563,15 @@ const buy = id => {
   stock();
 };
 const show = mode => {
-  S.mode = mode;
+  S.mode = mode; resize();
   const s = SCREENS[mode];
   $('msg').hidden = !s;
   const title = mode === 'title', save = title && loadCheck();
   $('kinds').hidden = !title || page > 0; $('modes').hidden = !title || !page;
   $('cont').hidden = !save; if (save) $('contt').textContent = 'Campanha, fase ' + save.phase + ', modo ' + NAMES[save.level] + '.';
   $('go').hidden = title; $('menu').hidden = title ? !page : mode === 'shop' || mode === 'win'; $('menu').textContent = title ? 'VOLTAR' : 'MENU';
-  if (coarse && title) $('normal').querySelector('span').textContent = pick ? 'A nave atira para a frente, com uma ajuda na pontaria.' : 'Você mira e atira, com uma ajuda na pontaria.';
+  if (coarse && title) $('normal').querySelector('span').textContent = pick ? 'A nave atira para a frente, com uma ajuda na pontaria.' : 'Só 1 vida e alienígenas mais espertos.';
+  if (coarse && title) $('hard').querySelector('span').textContent = pick ? 'Mais alienígenas, tiros rápidos e nenhuma ajuda.' : 'Mais alienígenas, tiros rápidos e mira mais lenta.';
   $('rec').hidden = title && !page;
   $('shop').hidden = mode !== 'shop'; document.body.classList.toggle('shop', mode === 'shop');
   if (mode === 'shop') { shopAt = performance.now(); stock(); }
@@ -602,9 +603,9 @@ $('menu').addEventListener('click', () => { page = 0; newGame(); show('title'); 
 const keys = {}, mouse = {x: innerWidth / 2, y: innerHeight * .3, down: false};
 const ABOVE = 64;                                // a nave voa esta distância (em pixels da tela) acima do dedo, para ele não tapar
 const buzz = ms => { try { if (coarse && navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
-const sticks = {move: null, aim: null};
+const sticks = {move: null};                     // dedo na tela; na arena vira um controle que nasce onde você toca
 let usingTouch = coarse;
-const release = () => { for (const c in keys) keys[c] = false; mouse.down = false; sticks.move = sticks.aim = null; };
+const release = () => { for (const c in keys) keys[c] = false; mouse.down = false; sticks.move = null; };
 const MOVE = {KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowLeft: 1, ArrowDown: 1, ArrowRight: 1, Space: 1};
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -632,26 +633,28 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('contextmenu', e => e.preventDefault());
 $('go').addEventListener('click', advance);
-$('snd').addEventListener('click', () => { cycleSound(); $('snd').blur(); });
+let pausedAt = -999;                             // o botão de som aparece no lugar do de pausa: o mesmo toque não pode valer para os dois
+$('snd').addEventListener('click', () => { if (performance.now() - pausedAt < 450) return; cycleSound(); $('snd').blur(); });
 $('sp').addEventListener('pointerdown', e => { e.preventDefault(); useSpecial(); });
-$('pz').addEventListener('pointerdown', () => S.mode === 'play' && show('pause'));
+$('pz').addEventListener('pointerdown', () => { if (S.mode === 'play') { pausedAt = performance.now(); show('pause'); } });
 const cv = $('game'), g = cv.getContext('2d');
 cv.addEventListener('pointerdown', e => {
   if (S.mode !== 'play') return;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   usingTouch = e.pointerType === 'touch';
   if (!usingTouch) { mouse.x = e.clientX; mouse.y = e.clientY; if (e.button === 0) mouse.down = true; if (e.button === 2) useSpecial(); return; }
-  const side = S.camp || MODES[S.level].auto || e.clientX < innerWidth / 2 ? 'move' : 'aim';
-  if (side === 'move' && sticks.move && (S.camp || MODES[S.level].auto)) return useSpecial();   // segundo dedo solta o especial
-  if (!sticks[side]) sticks[side] = {lx: e.clientX, ly: e.clientY, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0};
+  if (sticks.move) return useSpecial();             // segundo dedo solta o especial
+  sticks.move = {lx: e.clientX, ly: e.clientY, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0};
 });
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'touch') { usingTouch = false; mouse.x = e.clientX; mouse.y = e.clientY; return; }
-  for (const s of [sticks.move, sticks.aim]) if (s && s.id === e.pointerId) {
-    const dx = e.clientX - s.ox, dy = e.clientY - s.oy, m = Math.max(34, Math.hypot(dx, dy));
-    s.x = dx / m; s.y = dy / m;
-    s.lx = e.clientX; s.ly = e.clientY;
-  }
+  const s = sticks.move;
+  if (!s || s.id !== e.pointerId) return;
+  let dx = e.clientX - s.ox, dy = e.clientY - s.oy;
+  const far = Math.hypot(dx, dy), R = 46;
+  if (far > R) { s.ox += dx * (1 - R / far); s.oy += dy * (1 - R / far); dx *= R / far; dy *= R / far; }   // o centro acompanha o dedo: virar para o outro lado responde na hora
+  const m = Math.max(24, Math.hypot(dx, dy));
+  s.x = far < 5 ? 0 : dx / m; s.y = far < 5 ? 0 : dy / m; s.lx = e.clientX; s.ly = e.clientY;
 });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
   if (e.pointerType !== 'touch') { if (e.button !== 2) mouse.down = false; return; }
@@ -758,12 +761,13 @@ const step = dt => {
   let dy = !!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp);
   if (dx && dy) { dx *= .7071; dy *= .7071; }
   if (sticks.move && !S.camp) { dx = sticks.move.x; dy = sticks.move.y; }
-  const finger = usingTouch && sticks.move;
-  if (M.auto && (finger ? !S.camp : mouse.down && !usingTouch)) {      // Fácil: segurar o botão, ou o dedo, voa até ele
-    const to = finger ? {x: finger.lx, y: finger.ly - ABOVE} : mouse;
-    const mx = S.cam.x + (to.x - vw / 2) / zoom - p.x, my = S.cam.y + (to.y - vh / 2) / zoom - p.y, m = Math.hypot(mx, my);
+  if (M.auto && mouse.down && !usingTouch) {      // Fácil: segurar o botão voa até o cursor
+    const mx = S.cam.x + (mouse.x - vw / 2) / zoom - p.x, my = S.cam.y + (mouse.y - vh / 2) / zoom - p.y, m = Math.hypot(mx, my);
     if (m > 25) { dx = mx / Math.max(m, 110); dy = my / Math.max(m, 110); }
   }
+  // na arena com o dedo, o laser do especial aponta para onde você puxa, e a nave anda mais devagar
+  const sweep = usingTouch && !S.camp && !M.auto && S.special > 0 && sticks.move && Math.hypot(dx, dy) > .3 ? Math.atan2(dy, dx) : null;
+  if (sweep !== null) { dx *= .4; dy *= .4; }
   p.thrust = S.camp ? 1 : Math.hypot(dx, dy);
   if (p.thrust > .1 && !calm && Math.random() < dt * 40) S.sparks.push({x: p.x - Math.cos(p.a) * 30, y: p.y - Math.sin(p.a) * 30, vx: -Math.cos(p.a) * 90 + rnd(-25, 25), vy: -Math.sin(p.a) * 90 + rnd(-25, 25), life: rnd(.15, .4), color: Math.random() < .5 ? '#ff8a00' : '#ff2b4e'});
   const f = Math.exp(-DRAG * (usingTouch ? 3 : 1) * dt), top = ACCEL / DRAG * (1 + S.up.speed * .13);
@@ -782,15 +786,14 @@ const step = dt => {
     p.a = aimAt = -Math.PI / 2;
     if (M.auto) { const near = nearest(p, Math.max(780, (A.bottom - A.top) * .8)); fire = !!near; if (near) aimAt = p.a + clamp(turn(p.a, lead(p, near)), -.8, .8); }
     else if (usingTouch) fire = true;
-  } else if (M.auto) {
-    const near = nearest(p, 640);
+  } else if (M.auto || usingTouch) {               // Fácil e celular: a nave gira 360 graus, mira e atira sozinha
+    if (!(p.foe && S.enemies.includes(p.foe) && seen(p.foe) && dist(p.foe, p) < 700 && clear(p, p.foe)) || (p.look -= dt) <= 0) { p.foe = nearest(p, 660); p.look = .5; }   // não fica trocando de alvo à toa
+    const near = p.foe, spin = M.auto ? 99 : S.level === 'hard' ? 10 : 15;
     fire = !!near;
-    if (near) p.a = S.special > 0 ? Math.atan2(near.y - p.y, near.x - p.x) : lead(p, near);
+    if (sweep !== null) p.a += turn(p.a, sweep) * Math.min(1, dt * 14);
+    else if (near) p.a += turn(p.a, S.special > 0 ? Math.atan2(near.y - p.y, near.x - p.x) : lead(p, near)) * Math.min(1, dt * spin);
     else if (p.thrust > .1) p.a += turn(p.a, Math.atan2(dy, dx)) * Math.min(1, dt * 12);
     lookX = p.vx * .25; lookY = p.vy * .25;
-  } else if (usingTouch) {
-    const s = sticks.aim; fire = false;
-    if (s && Math.hypot(s.x, s.y) > .2) { p.a = Math.atan2(s.y, s.x); fire = true; lookX = s.x * 260; lookY = s.y * 260; }
   } else {
     const mx = (mouse.x - vw / 2) / zoom, my = (mouse.y - vh / 2) / zoom;
     p.a = Math.atan2(S.cam.y + my - p.y, S.cam.x + mx - p.x);
@@ -1063,7 +1066,7 @@ const resize = () => {
   vw = innerWidth; vh = innerHeight;
   const q = getComputedStyle($('safe')); safe.t = parseFloat(q.paddingTop) || 0; safe.r = parseFloat(q.paddingRight) || 0; safe.b = parseFloat(q.paddingBottom) || 0;
   const dpr = devicePixelRatio || 1;
-  css = Math.max(1, Math.round(U * Math.sqrt(vw * vh / (1250 * 820)) * dpr)) / dpr;  // tamanho de um pixel da arte na tela
+  css = Math.max(1, Math.round(U * Math.sqrt(vw * vh / (1250 * 820)) * dpr * (coarse && S && !S.camp && S.mode !== 'title' && S.mode !== 'intro' ? .82 : 1))) / dpr;  // tamanho de um pixel da arte na tela
   zoom = css / U; bw = Math.ceil(vw / css); bh = Math.ceil(vh / css);
   cv.width = bw; cv.height = bh; cv.style.width = bw * css + 'px'; cv.style.height = bh * css + 'px';
   document.documentElement.style.setProperty('--px', css + 'px');
@@ -1223,12 +1226,11 @@ const draw = () => {
     for (const e of S.enemies) box(tip[e.type], mx + e.x * q - 1, my + e.y * q - 1, {caca: 2, pesada: 3, chefe: 5}[e.type]);
     box('#ffffff', mx + p.x * q - 1, my + p.y * q, 3, 1); box('#ffffff', mx + p.x * q, my + p.y * q - 1, 1, 3);
     }
-    if (usingTouch && !S.camp && !M.auto) {
-      for (const [k, x] of [['move', 86], ['aim', vw - 86]]) {
-        const s = sticks[k], cx = (s ? s.ox : x) / css, cy = (s ? s.oy : vh - 100 - safe.b) / css, R = 50 / css;
-        ring('#ffffff', cx, cy, R);
-        ball(k === 'move' ? '#19e3ff' : '#ff2b4e', cx + (s ? s.x * R : 0), cy + (s ? s.y * R : 0), Math.round(20 / css));
-      }
+    if (usingTouch && !S.camp) {
+      const s = sticks.move, cx = (s ? s.ox : vw / 2) / css, cy = (s ? s.oy : vh - 90 - safe.b) / css, R = 46 / css, k = s ? Math.min(1, Math.hypot(s.lx - s.ox, s.ly - s.oy) / 46) : 0;
+      g.globalAlpha = s ? .55 : .35; ring('#ffffff', cx, cy, R);
+      if (!s) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; ball('#ffffff', cx + Math.cos(a) * R * .72, cy + Math.sin(a) * R * .72, 1); }     // convite: 8 direções
+      ball('#19e3ff', cx + (s ? s.x * R * k : 0), cy + (s ? s.y * R * k : 0), Math.round(17 / css)); g.globalAlpha = 1;
     } else if (!usingTouch && (!S.camp || M.auto)) {
       const x = Math.round(mouse.x / css), y = Math.round(mouse.y / css), d = mouse.down ? 2 : 3;
       for (const [c, o] of [['#000000', 1], ['#5bf03a', 0]]) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
@@ -1242,7 +1244,7 @@ const draw = () => {
   $('boss').hidden = !king; document.body.classList.toggle('king', !!king);
   if (king) { text('bossname', S.camp ? PHASES[S.phase - 1].title : BOSS_NAMES[Math.min(S.bossNo, 3) - 1]); $('boss').querySelector('i').style.width = Math.max(0, king.hp / king.max * 100) + '%'; }
   const full = ready();
-  $('esp').hidden = S.mode !== 'play'; $('esp').className = full || S.special > 0 ? 'on' : ''; $('sp').className = full || S.special > 0 ? 'on' : ''; $('sp').firstChild.style.height = S.energy + '%'; document.body.classList.toggle('twin', !S.camp && !M.auto); document.body.classList.toggle('camp2', S.camp);
+  $('esp').hidden = S.mode !== 'play'; $('esp').className = full || S.special > 0 ? 'on' : ''; $('sp').className = full || S.special > 0 ? 'on' : ''; $('sp').firstChild.style.height = S.energy + '%'; document.body.classList.toggle('camp2', S.camp);
   text('espt', S.special > 0 ? 'ESPECIAL!' : full ? coarse ? 'ESPECIAL PRONTO!' : 'PRONTO! APERTE Q' : 'ESPECIAL'); $('esp').querySelector('i').style.width = S.energy + '%';
   text('lives', M.lives > 1 || S.camp ? 'VIDAS ' + S.lives : ''); text('score', pad(S.score)); text('best', pad(best[(S.mode === 'title' ? pick : S.camp) ? 'camp' : 'round'])); text('purse', String(S.coins));
   const top = maxShield(), bar = p.shield + '/' + top;
